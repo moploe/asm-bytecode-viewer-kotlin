@@ -25,66 +25,41 @@ package org.objectweb.asm.idea.plugin.config;
  * Updated by: Kamiel
  */
 
+import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.components.PersistentStateComponent;
+import com.intellij.openapi.components.Service;
 import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
-import org.jdom.Element;
+import com.intellij.util.xmlb.XmlSerializerUtil;
 import org.objectweb.asm.idea.plugin.common.Constants;
 
 /**
- * A component created just to be able to configure the plugin.
+ * Application-level persisted settings for the plugin. Registered as a light service via the
+ * {@link Service} annotation, so no plugin.xml entry is needed.
  */
-@State(
-        name = Constants.COMPONENT_NAME,
-        storages = {
-                @Storage(file = "$PROJECT_FILE$")
-        }
-)
-public class ASMPluginComponent implements PersistentStateComponent<Element> {
+@Service(Service.Level.APP)
+@State(name = Constants.COMPONENT_NAME, storages = @Storage("ASMBytecodeViewer.xml"))
+public final class ASMPluginComponent implements PersistentStateComponent<ApplicationConfig> {
 
-    private static ApplicationConfig applicationConfig = new ApplicationConfig();
+    private ApplicationConfig applicationConfig = new ApplicationConfig();
 
-    @Override
-    public Element getState() {
-        Element root = new Element("state");
-        Element asmNode = new Element("asm");
-        asmNode.setAttribute("skipDebug", String.valueOf(applicationConfig.isSkipDebug()));
-        asmNode.setAttribute("skipFrames", String.valueOf(applicationConfig.isSkipFrames()));
-        asmNode.setAttribute("skipCode", String.valueOf(applicationConfig.isSkipCode()));
-        asmNode.setAttribute("expandFrames", String.valueOf(applicationConfig.isExpandFrames()));
-        root.addContent(asmNode);
-        Element groovyNode = new Element("groovy");
-        groovyNode.setAttribute("codeStyle", applicationConfig.getGroovyCodeStyle().toString());
-        root.addContent(groovyNode);
-        return root;
+    public static ASMPluginComponent getInstance() {
+        return ApplicationManager.getApplication().getService(ASMPluginComponent.class);
     }
 
     @Override
-    public void loadState(final Element state) {
-        Element asmNode = state.getChild("asm");
-        if (asmNode != null) {
-            final String skipDebugStr = asmNode.getAttributeValue("skipDebug");
-            if (skipDebugStr != null) applicationConfig.setSkipDebug(Boolean.valueOf(skipDebugStr));
-            final String skipFramesStr = asmNode.getAttributeValue("skipFrames");
-            if (skipFramesStr != null) applicationConfig.setSkipFrames(Boolean.valueOf(skipFramesStr));
-            final String skipCodeStr = asmNode.getAttributeValue("skipCode");
-            if (skipCodeStr != null) applicationConfig.setSkipCode(Boolean.valueOf(skipCodeStr));
-            final String expandFramesStr = asmNode.getAttributeValue("expandFrames");
-            if (expandFramesStr != null) applicationConfig.setExpandFrames(Boolean.valueOf(expandFramesStr));
-        }
-        Element groovyNode = state.getChild("groovy");
-        if (groovyNode != null) {
-            String codeStyleStr = groovyNode.getAttributeValue("codeStyle");
-            if (codeStyleStr != null) applicationConfig.setGroovyCodeStyle(GroovyCodeStyle.valueOf(codeStyleStr));
-        }
-    }
-
-
-    // Property methods
-    public static ApplicationConfig getApplicationConfig() {
+    public ApplicationConfig getState() {
         return applicationConfig;
     }
 
+    @Override
+    public void loadState(final ApplicationConfig state) {
+        XmlSerializerUtil.copyBean(state, applicationConfig);
+    }
+
+    // Property methods
+    public static ApplicationConfig getApplicationConfig() {
+        return getInstance().applicationConfig;
+    }
+
 }
-
-

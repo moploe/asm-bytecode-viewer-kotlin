@@ -29,9 +29,10 @@ import com.intellij.ui.content.ContentFactory;
 public class BytecodeOutlineToolWindowFactory implements ToolWindowFactory {
 
     public void createToolWindowContent(final Project project, final ToolWindow toolWindow) {
-        toolWindow.getContentManager().addContent(ContentFactory.SERVICE.getInstance().createContent(BytecodeOutline.getInstance(project), "Bytecode", false));
-        toolWindow.getContentManager().addContent(ContentFactory.SERVICE.getInstance().createContent(BytecodeASMified.getInstance(project), "ASMified", false));
-        toolWindow.getContentManager().addContent(ContentFactory.SERVICE.getInstance().createContent(GroovifiedView.getInstance(project), "Groovified", false));
+        ContentFactory contentFactory = ContentFactory.getInstance();
+        toolWindow.getContentManager().addContent(contentFactory.createContent(BytecodeOutline.getInstance(project), "Bytecode", false));
+        toolWindow.getContentManager().addContent(contentFactory.createContent(BytecodeASMified.getInstance(project), "ASMified", false));
+        toolWindow.getContentManager().addContent(contentFactory.createContent(GroovifiedView.getInstance(project), "Groovified", false));
     }
 
 }

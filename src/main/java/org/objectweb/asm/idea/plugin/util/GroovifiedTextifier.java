@@ -26,12 +26,12 @@ package org.objectweb.asm.idea.plugin.util;
  */
 
 import org.objectweb.asm.idea.plugin.config.GroovyCodeStyle;
-import reloc.org.objectweb.asm.Label;
-import reloc.org.objectweb.asm.Opcodes;
-import reloc.org.objectweb.asm.Type;
-import reloc.org.objectweb.asm.commons.Method;
-import reloc.org.objectweb.asm.util.Printer;
-import reloc.org.objectweb.asm.util.Textifier;
+import org.objectweb.asm.Label;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
+import org.objectweb.asm.commons.Method;
+import org.objectweb.asm.util.Printer;
+import org.objectweb.asm.util.Textifier;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -71,7 +71,7 @@ public class GroovifiedTextifier extends Textifier {
     private final GroovyCodeStyle codeStyle;
 
     public GroovifiedTextifier(final GroovyCodeStyle codeStyle) {
-        super(Opcodes.ASM5);
+        super(Opcodes.ASM9);
         this.codeStyle = codeStyle;
     }
 
@@ -178,7 +178,7 @@ public class GroovifiedTextifier extends Textifier {
     protected static class GroovifiedMethodTextifier extends Textifier {
 
         private final GroovyCodeStyle codeStyle;
-        private static final Textifier EMPTY_TEXTIFIER = new Textifier(Opcodes.ASM5) {
+        private static final Textifier EMPTY_TEXTIFIER = new Textifier(Opcodes.ASM9) {
             @Override
             public List<Object> getText() {
                 return Collections.emptyList();
@@ -186,7 +186,7 @@ public class GroovifiedTextifier extends Textifier {
         };
 
         public GroovifiedMethodTextifier(final GroovyCodeStyle codeStyle) {
-            super(Opcodes.ASM5);
+            super(Opcodes.ASM9);
             this.codeStyle = codeStyle;
         }
 

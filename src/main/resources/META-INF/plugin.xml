@@ -6,12 +6,16 @@
         <b>Usage: </b>
         <p>- Open ASM Bytecode Viewer from NavBar > code > ASM Bytecode Viewer</p>]]>
     </description>
-    <version>1.1.0</version>
+    <version>2.0.0</version>
     <vendor>Raven</vendor>
-    <idea-version since-build="193.6015.39" />
     <depends>com.intellij.modules.java</depends>
-    
+
     <change-notes><![CDATA[
+        <b>Version 2.0.0</b>
+        <ul>
+            <li>upgrade to support the latest Android Studio / IntelliJ Platform</li>
+            <li>upgrade bundled ASM from 7.1 to 9.10.1 to correctly render bytecode for modern Java/Kotlin class files</li>
+        </ul>
         <b>Version 1.1.0</b>
         <ul>
             <li>bug fix</li>
@@ -21,16 +25,6 @@
             <li>support kotlin</li>
         </ul>
     ]]></change-notes>
-
-    <application-components>
-
-    </application-components>
-
-    <project-components>
-        <component>
-            <implementation-class>org.objectweb.asm.idea.plugin.config.ASMPluginComponent</implementation-class>
-        </component>
-    </project-components>
 
     <actions>
         <action class="org.objectweb.asm.idea.plugin.action.ShowBytecodeViewerAction" description="Shows the bytecode viewer and ASMified code from the current class" id="showBytecodeViewer"

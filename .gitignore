@@ -2,6 +2,7 @@ out
 .idea
 .gradle
 .sandbox
+.intellijPlatform
 build
 .DS_Store
 /local.properties

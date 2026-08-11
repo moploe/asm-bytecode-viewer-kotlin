@@ -22,11 +22,11 @@ import com.intellij.diff.DiffContentFactory;
 import com.intellij.diff.DiffManager;
 import com.intellij.diff.contents.DocumentContent;
 import com.intellij.diff.requests.SimpleDiffRequest;
+import com.intellij.icons.AllIcons;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.fileTypes.FileTypeManager;
-import com.intellij.openapi.util.IconLoader;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiFileFactory;
@@ -44,7 +44,7 @@ public class ShowASMDiffAction extends AnAction {
     public ShowASMDiffAction(String previousCode, VirtualFile previousFile, Document document, String extension) {
         super("Show differences",
                 "Shows differences from the previous version of bytecode for this file",
-                IconLoader.getIcon("/actions/diffWithCurrent.png"));
+                AllIcons.Actions.Diff);
         this.previousCode = previousCode;
         this.previousFile = previousFile;
         this.document = document;

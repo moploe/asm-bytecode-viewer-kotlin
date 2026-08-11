@@ -18,16 +18,16 @@
 
 package org.objectweb.asm.idea.plugin.action;
 
+import com.intellij.icons.AllIcons;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.options.ShowSettingsUtil;
-import com.intellij.openapi.util.IconLoader;
 import org.objectweb.asm.idea.plugin.config.PluginConfig;
 
 public class ShowASMSettingsAction extends AnAction {
 
     public ShowASMSettingsAction() {
-        super("Settings", "Show settings for ASM plugin", IconLoader.getIcon("/general/projectSettings.png"));
+        super("Settings", "Show settings for ASM plugin", AllIcons.General.Settings);
     }
 
     @Override

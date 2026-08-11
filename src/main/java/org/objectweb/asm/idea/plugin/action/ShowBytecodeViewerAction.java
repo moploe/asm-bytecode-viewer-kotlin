@@ -18,50 +18,27 @@
 
 package org.objectweb.asm.idea.plugin.action;
 
-import com.intellij.ide.util.JavaAnonymousClassesHelper;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
-import com.intellij.openapi.actionSystem.LangDataKeys;
-import com.intellij.openapi.actionSystem.PlatformDataKeys;
+import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.actionSystem.Presentation;
-import com.intellij.openapi.application.Application;
-import com.intellij.openapi.application.ApplicationInfo;
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.compiler.CompileScope;
-import com.intellij.openapi.compiler.CompilerManager;
-import com.intellij.openapi.compiler.ex.CompilerPathsEx;
 import com.intellij.openapi.diagnostic.Logger;
-import com.intellij.openapi.fileEditor.FileDocumentManager;
-import com.intellij.openapi.fileEditor.FileEditor;
-import com.intellij.openapi.fileEditor.FileEditorManager;
-import com.intellij.openapi.fileEditor.impl.text.PsiAwareTextEditorImpl;
 import com.intellij.openapi.fileTypes.FileTypeManager;
 import com.intellij.openapi.module.Module;
-import com.intellij.openapi.module.ModuleUtil;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.roots.*;
-import com.intellij.openapi.util.BuildNumber;
-import com.intellij.openapi.util.Computable;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.vfs.VirtualFileManager;
 import com.intellij.openapi.vfs.VirtualFileSystem;
 import com.intellij.openapi.wm.ToolWindowManager;
 import com.intellij.psi.*;
 import com.intellij.psi.codeStyle.CodeStyleManager;
-import com.intellij.psi.util.PsiTreeUtil;
 import com.intellij.task.ProjectTask;
 import com.intellij.task.ProjectTaskManager;
-import com.intellij.task.ProjectTaskNotification;
-import com.intellij.task.ProjectTaskResult;
-import com.intellij.util.ArrayUtilRt;
-import com.intellij.util.SmartList;
 import com.intellij.util.containers.OrderedSet;
 import com.intellij.util.io.URLUtil;
-import com.sun.jna.StringArray;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.concurrency.AsyncPromise;
-import org.jetbrains.concurrency.Promise;
 import org.objectweb.asm.idea.plugin.common.Constants;
 import org.objectweb.asm.idea.plugin.common.FileTypeExtension;
 import org.objectweb.asm.idea.plugin.config.ASMPluginComponent;
@@ -71,21 +48,17 @@ import org.objectweb.asm.idea.plugin.view.BytecodeASMified;
 import org.objectweb.asm.idea.plugin.view.BytecodeOutline;
 import org.objectweb.asm.idea.plugin.view.GroovifiedView;
 
-import reloc.org.objectweb.asm.ClassReader;
-import reloc.org.objectweb.asm.util.ASMifier;
-import reloc.org.objectweb.asm.util.TraceClassVisitor;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.util.ASMifier;
+import org.objectweb.asm.util.TraceClassVisitor;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.lang.reflect.Array;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.concurrent.Semaphore;
-import java.util.function.Consumer;
 
 
 public class ShowBytecodeViewerAction extends AnAction {
@@ -94,8 +67,8 @@ public class ShowBytecodeViewerAction extends AnAction {
 
     @Override
     public void update(final AnActionEvent e) {
-        final VirtualFile virtualFile = e.getData(PlatformDataKeys.VIRTUAL_FILE);
-        final Project project = e.getData(PlatformDataKeys.PROJECT);
+        final VirtualFile virtualFile = e.getData(CommonDataKeys.VIRTUAL_FILE);
+        final Project project = e.getProject();
         final Presentation presentation = e.getPresentation();
         if (project == null || virtualFile == null) {
             presentation.setEnabled(false);
@@ -109,7 +82,7 @@ public class ShowBytecodeViewerAction extends AnAction {
     @Override
     public void actionPerformed(AnActionEvent e) {
         Project project = e.getProject();
-        PsiFile psiFile = e.getData(LangDataKeys.PSI_FILE);
+        PsiFile psiFile = e.getData(CommonDataKeys.PSI_FILE);
         if (psiFile == null) {
             Logger.getInstance(ShowBytecodeViewerAction.class).error("psiFile == null");
             return;
@@ -120,6 +93,10 @@ public class ShowBytecodeViewerAction extends AnAction {
             return;
         }
         module = ProjectRootManager.getInstance(project).getFileIndex().getModuleForFile(virtualFile);
+        if (module == null) {
+            Logger.getInstance(ShowBytecodeViewerAction.class).error("module == null, file is not part of any module: " + virtualFile.getPath());
+            return;
+        }
 
         ProjectTaskManager projectTaskManager = ProjectTaskManager.getInstance(project);
         ProjectTask buildTask = projectTaskManager.createModulesBuildTask(module, true, true, true);

@@ -28,11 +28,9 @@ import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.EditorFactory;
 import com.intellij.openapi.editor.ScrollType;
 import com.intellij.openapi.fileTypes.FileTypeManager;
-import com.intellij.openapi.keymap.KeymapManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.SimpleToolWindowPanel;
 import com.intellij.openapi.vfs.VirtualFile;
-import com.intellij.openapi.wm.ToolWindowManager;
 import com.intellij.ui.PopupHandler;
 import org.objectweb.asm.idea.plugin.action.ShowASMDiffAction;
 import org.objectweb.asm.idea.plugin.action.ShowASMSettingsAction;
@@ -47,16 +45,12 @@ import java.awt.*;
 public class ACodeView extends SimpleToolWindowPanel implements Disposable {
     protected final Project project;
 
-    protected final ToolWindowManager toolWindowManager;
-    protected final KeymapManager keymapManager;
     private final String extension;
     protected Editor editor;
     private ShowASMDiffAction showASMDiffAction;
 
-    public ACodeView(final ToolWindowManager toolWindowManager, KeymapManager keymapManager, final Project project, final String fileExtension) {
+    public ACodeView(final Project project, final String fileExtension) {
         super(true, true);
-        this.toolWindowManager = toolWindowManager;
-        this.keymapManager = keymapManager;
         this.project = project;
         this.extension = fileExtension;
         setupUI();
@@ -78,7 +72,7 @@ public class ACodeView extends SimpleToolWindowPanel implements Disposable {
         final ActionToolbar actionToolBar = actionManager.createActionToolbar(Constants.PLUGIN_WINDOW_NAME, group, true);
         final JPanel buttonsPanel = new JPanel(new BorderLayout());
         buttonsPanel.add(actionToolBar.getComponent(), BorderLayout.CENTER);
-        PopupHandler.installPopupHandler(editor.getContentComponent(), group, Constants.PLUGIN_WINDOW_NAME, actionManager);
+        PopupHandler.installPopupMenu(editor.getContentComponent(), group, Constants.PLUGIN_WINDOW_NAME);
         setToolbar(buttonsPanel);
     }
 
