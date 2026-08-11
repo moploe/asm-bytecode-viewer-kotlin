@@ -24,7 +24,9 @@ import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.actionSystem.Presentation;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.diagnostic.Logger;
+import com.intellij.openapi.fileTypes.FileType;
 import com.intellij.openapi.fileTypes.FileTypeManager;
+import com.intellij.openapi.fileTypes.UnknownFileType;
 import com.intellij.openapi.module.Module;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.roots.*;
@@ -44,9 +46,11 @@ import org.objectweb.asm.idea.plugin.common.FileTypeExtension;
 import org.objectweb.asm.idea.plugin.config.ASMPluginComponent;
 import org.objectweb.asm.idea.plugin.config.ApplicationConfig;
 import org.objectweb.asm.idea.plugin.util.GroovifiedTextifier;
+import org.objectweb.asm.idea.plugin.util.KotlinAsmifierConverter;
 import org.objectweb.asm.idea.plugin.view.BytecodeASMified;
 import org.objectweb.asm.idea.plugin.view.BytecodeOutline;
 import org.objectweb.asm.idea.plugin.view.GroovifiedView;
+import org.objectweb.asm.idea.plugin.view.KotlinifiedView;
 
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.util.ASMifier;
@@ -199,6 +203,7 @@ public class ShowBytecodeViewerAction extends AnAction {
         ApplicationManager.getApplication().runWriteAction(() -> {
             BytecodeOutline bytecodeOutline = BytecodeOutline.getInstance(project);
             BytecodeASMified asmifiedView = BytecodeASMified.getInstance(project);
+            KotlinifiedView kotlinifiedView = KotlinifiedView.getInstance(project);
             GroovifiedView groovifiedView = GroovifiedView.getInstance(project);
             ToolWindowManager toolWindowManager = ToolWindowManager.getInstance(project);
 
@@ -206,6 +211,7 @@ public class ShowBytecodeViewerAction extends AnAction {
             if (file == null) {
                 bytecodeOutline.setCode(file, Constants.NO_CLASS_FOUND);
                 asmifiedView.setCode(file, Constants.NO_CLASS_FOUND);
+                kotlinifiedView.setCode(file, Constants.NO_CLASS_FOUND);
                 groovifiedView.setCode(file, Constants.NO_CLASS_FOUND);
                 toolWindowManager.getToolWindow(Constants.PLUGIN_WINDOW_NAME).activate(null);
                 return;
@@ -235,7 +241,17 @@ public class ShowBytecodeViewerAction extends AnAction {
             reader.accept(new TraceClassVisitor(null, new ASMifier(), new PrintWriter(stringWriter)), flags);
             PsiFile psiFile = PsiFileFactory.getInstance(project).createFileFromText(Constants.FILE_NAME, FileTypeManager.getInstance().getFileTypeByExtension(FileTypeExtension.JAVA.getValue()), stringWriter.toString());
             CodeStyleManager.getInstance(project).reformat(psiFile);
-            asmifiedView.setCode(file, psiFile.getText());
+            String asmifiedJava = psiFile.getText();
+            asmifiedView.setCode(file, asmifiedJava);
+
+            String kotlinCode = KotlinAsmifierConverter.convert(asmifiedJava);
+            FileType kotlinFileType = FileTypeManager.getInstance().getFileTypeByExtension(FileTypeExtension.KOTLIN.getValue());
+            if (!(kotlinFileType instanceof UnknownFileType)) {
+                PsiFile kotlinPsiFile = PsiFileFactory.getInstance(project).createFileFromText(Constants.FILE_NAME, kotlinFileType, kotlinCode);
+                CodeStyleManager.getInstance(project).reformat(kotlinPsiFile);
+                kotlinCode = kotlinPsiFile.getText();
+            }
+            kotlinifiedView.setCode(file, kotlinCode);
 
             stringWriter.getBuffer().setLength(0);
             reader.accept(new TraceClassVisitor(null, new GroovifiedTextifier(applicationConfig.getGroovyCodeStyle()), new PrintWriter(stringWriter)), ClassReader.SKIP_FRAMES | ClassReader.SKIP_DEBUG);

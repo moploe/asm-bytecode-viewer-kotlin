@@ -32,6 +32,7 @@ public class BytecodeOutlineToolWindowFactory implements ToolWindowFactory {
         ContentFactory contentFactory = ContentFactory.getInstance();
         toolWindow.getContentManager().addContent(contentFactory.createContent(BytecodeOutline.getInstance(project), "Bytecode", false));
         toolWindow.getContentManager().addContent(contentFactory.createContent(BytecodeASMified.getInstance(project), "ASMified", false));
+        toolWindow.getContentManager().addContent(contentFactory.createContent(KotlinifiedView.getInstance(project), "Kotlin ASMified", false));
         toolWindow.getContentManager().addContent(contentFactory.createContent(GroovifiedView.getInstance(project), "Groovified", false));
     }
 

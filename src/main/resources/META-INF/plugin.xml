@@ -6,11 +6,17 @@
         <b>Usage: </b>
         <p>- Open ASM Bytecode Viewer from NavBar > code > ASM Bytecode Viewer</p>]]>
     </description>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
     <vendor>Raven</vendor>
     <depends>com.intellij.modules.java</depends>
 
     <change-notes><![CDATA[
+        <b>Version 2.1.0</b>
+        <ul>
+            <li>add a "Kotlin ASMified" tab that best-effort translates the ASMified Java code into valid, ready-to-paste Kotlin</li>
+            <li>fix a crash when the file being viewed doesn't belong to any module</li>
+            <li>fix a startup crash on newer Android Studio caused by non-default service constructors</li>
+        </ul>
         <b>Version 2.0.0</b>
         <ul>
             <li>upgrade to support the latest Android Studio / IntelliJ Platform</li>
@@ -43,6 +49,8 @@
             serviceInterface="org.objectweb.asm.idea.plugin.view.BytecodeOutline" />
         <projectService serviceImplementation="org.objectweb.asm.idea.plugin.view.BytecodeASMified"
             serviceInterface="org.objectweb.asm.idea.plugin.view.BytecodeASMified" />
+        <projectService serviceImplementation="org.objectweb.asm.idea.plugin.view.KotlinifiedView"
+            serviceInterface="org.objectweb.asm.idea.plugin.view.KotlinifiedView" />
         <projectService serviceImplementation="org.objectweb.asm.idea.plugin.view.GroovifiedView"
             serviceInterface="org.objectweb.asm.idea.plugin.view.GroovifiedView" />
     </extensions>

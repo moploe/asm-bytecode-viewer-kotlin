@@ -23,7 +23,8 @@ package org.objectweb.asm.idea.plugin.common;
  */
 public enum FileTypeExtension {
     JAVA("java"),
-    GROOVY("groovy");
+    GROOVY("groovy"),
+    KOTLIN("kt");
 
     FileTypeExtension(String value) {
         this.value = value;
